@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة وتقفيل مبيعات مواد البناء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .thursday-alert {
+            background: var(--accent);
+            color: #000;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .stat-card span {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-card h2 {
+            font-size: 1.5rem;
+            margin-top: 6px;
+            color: var(--primary);
+        }
+
+        .stat-card.green h2 { color: var(--success); }
+        .stat-card.red h2 { color: var(--danger); }
+        .stat-card.amber h2 { color: var(--accent-hover); }
+
+        /* Card & Forms */
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #f8fafc;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #fff;
+        }
+
+        /* Quick Materials Buttons */
+        .quick-materials {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .mat-chip {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mat-chip:hover {
+            background: #fde68a;
+        }
+
+        /* Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .items-table th, .items-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .items-table th {
+            background: #f8fafc;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #334155; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--primary); }
+
+        .invoice-summary-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-paid { background: #d1fae5; color: #065f46; }
+        .badge-partial { background: #fef3c7; color: #92400e; }
+        .badge-unpaid { background: #fee2e2; color: #991b1b; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        @media print {
+            header, .tabs, .no-print { display: none !important; }
+            .card { border: none; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏗️ دفتر مبيعات وتقفيل مواد البناء</h1>
+    <div id="thursdayBadge" class="thursday-alert">🔔 اليوم الخميس: موعد التقفيل الأسبوعي!</div>
+    <div style="font-size: 0.9rem;" id="todayDateDisplay"></div>
+</header>
+
+<div class="container">
+    <!-- Navigation Tabs -->
+    <div class="tabs no-print">
+        <button class="tab-btn active" onclick="switchTab('new-invoice', this)">➕ فاتورة يومية جديدة</button>
+        <button class="tab-btn" onclick="switchTab('daily-closing', this)">📅 التقفيل اليومي</button>
+        <button class="tab-btn" onclick="switchTab('weekly-closing', this)">📊 تقفيل الأسبوع (الخميس)</button>
+        <button class="tab-btn" onclick="switchTab('engineers', this)">👷 حسابات المهندسين</button>
+        <button class="tab-btn" onclick="switchTab('backup', this)">💾 النسخ الاحتياطي</button>
+    </div>
+
+    <!-- TAB 1: NEW INVOICE -->
+    <div id="new-invoice" class="section active">
+        <div class="card">
+            <div class="card-title">
+                <span>إنشاء فاتورة يومية لمهندس تشطيبات</span>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label>اسم المهندس / المقاول</label>
+                    <input type="text" id="engName" list="engineersList" placeholder="اكتب أو اختر اسم المهندس...">
+                    <datalist id="engineersList"></datalist>
+                </div>
+                <div>
+                    <label>موقع التشطيب / الشقة (اختياري)</label>
+                    <input type="text" id="siteLocation" placeholder="مثال: عمارة 12 - التجمع">
+                </div>
+                <div>
+                    <label>تاريخ الفاتورة</label>
+                    <input type="date" id="invDate">
+                </div>
+            </div>
+
+            <label>إضافة سريعة للخامات:</label>
+            <div class="quick-materials">
+                <button type="button" class="mat-chip" onclick="quickAdd('رمل', 'متر')">+ رمل (متر)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('أسمنت', 'طن')">+ أسمنت (طن)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('أسمنت', 'شيكارة')">+ أسمنت (شيكارة)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('طوب أحمر', 'ألف طوبة')">+ طوب أحمر (ألف)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('طوب أسمنتي', 'ألف طوبة')">+ طوب أسمنتي (ألف)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('جبس', 'شيكارة')">+ جبس (شيكارة)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('سن / زلط', 'متر')">+ سن (متر)</button>
+                <button type="button" class="mat-chip" onclick="quickAdd('مشال / نقل', 'نقلة')">+ مشال / نقل</button>
+            </div>
+
+            <div class="form-row" style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                <div>
+                    <label>الصنف</label>
+                    <input type="text" id="itemName" placeholder="رمل / أسمنت / طوب...">
+                </div>
+                <div>
+                    <label>الوحدة</label>
+                    <input type="text" id="itemUnit" placeholder="متر / طن / شيكارة / ألف">
+                </div>
+                <div>
+                    <label>الكمية</label>
+                    <input type="number" id="itemQty" step="0.01" placeholder="0" oninput="calcLineTotal()">
+                </div>
+                <div>
+                    <label>سعر الوحدة (ج.م)</label>
+                    <input type="number" id="itemPrice" step="0.01" placeholder="0" oninput="calcLineTotal()">
+                </div>
+                <div style="display: flex; align-items: end;">
+                    <button type="button" class="btn btn-primary" style="width: 100%;" onclick="addItemToTable()">إضافة للبند</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>الوحدة</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
+                            <th>الإجمالي</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="currentItemsBody"></tbody>
+                </table>
+            </div>
+
+            <div class="invoice-summary-box">
+                <div>
+                    <label>إجمالي الفاتورة (ج.م)</label>
+                    <input type="text" id="invTotal" readonly value="0" style="font-weight: 800; font-size: 1.1rem; background: #e2e8f0;">
+                </div>
+                <div>
+                    <label>المبلغ المحصّل كاش اليوم (ج.م)</label>
+                    <input type="number" id="invPaid" step="0.01" value="0" oninput="updateRemaining()">
+                </div>
+                <div>
+                    <label>المتبقي (آجل على المهندس)</label>
+                    <input type="text" id="invRemaining" readonly value="0" style="font-weight: 800; color: var(--danger); background: #fee2e2;">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-success" style="width: 100%; justify-content: center; height: 44px;" onclick="saveInvoice()">💾 حفظ الفاتورة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: DAILY CLOSING -->
+    <div id="daily-closing" class="section">
+        <div class="card">
+            <div class="card-title">
+                <span>التقفيل اليومي للمبيعات والتحصيل</span>
+                <input type="date" id="dailyFilterDate" style="width: auto;" onchange="renderDailyClosing()">
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>إجمالي مبيعات اليوم</span>
+                    <h2 id="dayTotalSales">0 ج.م</h2>
+                </div>
+                <div class="stat-card green">
+                    <span>الكاش المحصل اليوم (درج الخزنة)</span>
+                    <h2 id="dayTotalCollected">0 ج.م</h2>
+                </div>
+                <div class="stat-card red">
+                    <span>الآجل (متبقي على المهندسين)</span>
+                    <h2 id="dayTotalRemaining">0 ج.م</h2>
+                </div>
+                <div class="stat-card amber">
+                    <span>عدد الفواتير</span>
+                    <h2 id="dayInvoicesCount">0</h2>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>المهندس</th>
+                            <th>الموقع</th>
+                            <th>الأصناف</th>
+                            <th>الإجمالي</th>
+                            <th>المحصّل</th>
+                            <th>المتبقي</th>
+                            <th>الحالة</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailyInvoicesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: WEEKLY CLOSING (THURSDAY) -->
+    <div id="weekly-closing" class="section">
+        <div class="card">
+            <div class="card-title">
+                <span>تقفيل الأسبوع (من السبت إلى الخميس)</span>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <label style="margin:0;">من:</label>
+                    <input type="date" id="weekStart" style="width: auto;" onchange="renderWeeklyClosing()">
+                    <label style="margin:0;">إلى (الخميس):</label>
+                    <input type="date" id="weekEnd" style="width: auto;" onchange="renderWeeklyClosing()">
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>إجمالي مبيعات الأسبوع</span>
+                    <h2 id="weekTotalSales">0 ج.م</h2>
+                </div>
+                <div class="stat-card green">
+                    <span>إجمالي التحصيل النقدي</span>
+                    <h2 id="weekTotalCollected">0 ج.م</h2>
+                </div>
+                <div class="stat-card red">
+                    <span>إجمالي المتبقي (مديونيات الأسبوع)</span>
+                    <h2 id="weekTotalRemaining">0 ج.م</h2>
+                </div>
+            </div>
+
+            <h3 style="margin: 15px 0 10px; font-size: 1rem;">📦 جرد الكميات المباعة خلال الأسبوع:</h3>
+            <div class="table-responsive" style="margin-bottom: 20px;">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>الصنف</th>
+                            <th>الوحدة</th>
+                            <th>إجمالي الكمية المباعة</th>
+                            <th>إجمالي القيمة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeklyMaterialsSummary"></tbody>
+                </table>
+            </div>
+
+            <h3 style="margin: 15px 0 10px; font-size: 1rem;">👷 ملخص حسابات المهندسين هذا الأسبوع:</h3>
+            <div class="table-responsive" style="margin-bottom: 20px;">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>اسم المهندس</th>
+                            <th>عدد الفواتير</th>
+                            <th>إجمالي المسحوبات</th>
+                            <th>إجمالي المدفوع</th>
+                            <th>المتبقي عليه</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weeklyEngineersSummary"></tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="no-print">
+                <button class="btn btn-accent" onclick="archiveWeeklyClosing()">🔒 اعتماد وحفظ تقفيل الخميس في الأرشيف</button>
+                <button class="btn btn-outline" onclick="window.print()">🖨️ طباعة كشف التقفيل</button>
+            </div>
+        </div>
+
+        <!-- Archived Closings -->
+        <div class="card">
+            <div class="card-title">🗄️ أرشيف التقفيلات الأسبوعية السابقة (الخميس)</div>
+            <div class="table-responsive">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>تاريخ الاعتماد</th>
+                            <th>الفترة (من - إلى)</th>
+                            <th>إجمالي المبيعات</th>
+                            <th>المحصّل</th>
+                            <th>المتبقي</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="archivedClosingsTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: ENGINEERS LEDGER -->
+    <div id="engineers" class="section">
+        <div class="card">
+            <div class="card-title">👷 كشف حسابات المهندسين الإجمالي</div>
+            <div class="table-responsive">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>اسم المهندس</th>
+                            <th>عدد الفواتير</th>
+                            <th>إجمالي المسحوبات</th>
+                            <th>إجمالي المدفوعات</th>
+                            <th>الرصيد المتبقي عليه</th>
+                            <th>سداد دفعة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allEngineersTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: BACKUP & EXPORT -->
+    <div id="backup" class="section">
+        <div class="card">
+            <div class="card-title">💾 النسخ الاحتياطي وتصدير البيانات</div>
+            <p style="color: var(--muted); margin-bottom: 15px; font-size: 0.9rem;">
+                البيانات محفوظة تلقائياً على متصفحك. يُنصح بتحميل نسخة احتياطية كل خميس بعد التقفيل أو تصديرها كملف Excel.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="exportToCSV()">📊 تصدير كل الفواتير (Excel / CSV)</button>
+                <button class="btn btn-success" onclick="downloadBackup()">⬇️ تحميل نسخة احتياطية (JSON)</button>
+                <label class="btn btn-outline" style="cursor: pointer;">
+                    ⬆️ استعادة نسخة احتياطية
+                    <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="restoreBackup(event)">
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State Management
+    let invoices = JSON.parse(localStorage.getItem('bm_invoices')) || [];
+    let archives = JSON.parse(localStorage.getItem('bm_archives')) || [];
+    let currentItems = [];
+
+    // Initialize Dates
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+
+    document.getElementById('invDate').value = todayStr;
+    document.getElementById('dailyFilterDate').value = todayStr;
+    document.getElementById('todayDateDisplay').innerText = today.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    // Check if Thursday (4 in JS getDay: 0=Sun, 4=Thu)
+    if (today.getDay() === 4) {
+        document.getElementById('thursdayBadge').style.display = 'inline-block';
+    }
+
+    // Set default Saturday-to-Thursday week range
+    function setCurrentWeekRange() {
+        const curr = new Date();
+        const day = curr.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+        const diffToSat = (day === 6) ? 0 : (day + 1);
+        const sat = new Date(curr);
+        sat.setDate(curr.getDate() - diffToSat);
+
+        const thu = new Date(sat);
+        thu.setDate(sat.getDate() + 5);
+
+        document.getElementById('weekStart').value = sat.toISOString().split('T')[0];
+        document.getElementById('weekEnd').value = thu.toISOString().split('T')[0];
+    }
+    setCurrentWeekRange();
+
+    // Navigation
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+
+        if (tabId === 'daily-closing') renderDailyClosing();
+        if (tabId === 'weekly-closing') renderWeeklyClosing();
+        if (tabId === 'engineers') renderEngineersLedger();
+    }
+
+    // Quick Add Material
+    function quickAdd(name, unit) {
+        document.getElementById('itemName').value = name;
+        document.getElementById('itemUnit').value = unit;
+        document.getElementById('itemQty').focus();
+    }
+
+    function addItemToTable() {
+        const name = document.getElementById('itemName').value.trim();
+        const unit = document.getElementById('itemUnit').value.trim() || 'وحدة';
+        const qty = parseFloat(document.getElementById('itemQty').value);
+        const price = parseFloat(document.getElementById('itemPrice').value);
+
+        if (!name || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+            alert('يرجى إدخال اسم الصنف والكمية والسعر بشكل صحيح.');
+            return;
+        }
+
+        currentItems.push({
+            name,
+            unit,
+            qty,
+            price,
+            total: qty * price
+        });
+
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemUnit').value = '';
+        document.getElementById('itemQty').value = '';
+        document.getElementById('itemPrice').value = '';
+
+        renderCurrentItems();
+    }
+
+    function removeCurrentItem(index) {
+        currentItems.splice(index, 1);
+        renderCurrentItems();
+    }
+
+    function renderCurrentItems() {
+        const tbody = document.getElementById('currentItemsBody');
+        tbody.innerHTML = '';
+        let total = 0;
+
+        currentItems.forEach((item, idx) => {
+            total += item.total;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.unit}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.price.toLocaleString()} ج.م</td>
+                    <td><strong>${item.total.toLocaleString()} ج.م</strong></td>
+                    <td><button class="btn btn-danger" onclick="removeCurrentItem(${idx})">X</button></td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('invTotal').value = total;
+        document.getElementById('invPaid').value = total; // Default full payment
+        updateRemaining();
+    }
+
+    function updateRemaining() {
+        const total = parseFloat(document.getElementById('invTotal').value) || 0;
+        const paid = parseFloat(document.getElementById('invPaid').value) || 0;
+        const rem = total - paid;
+        document.getElementById('invRemaining').value = rem.toFixed(2);
+    }
+
+    function saveInvoice() {
+        const engName = document.getElementById('engName').value.trim();
+        const siteLocation = document.getElementById('siteLocation').value.trim();
+        const date = document.getElementById('invDate').value;
+        const total = parseFloat(document.getElementById('invTotal').value) || 0;
+        const paid = parseFloat(document.getElementById('invPaid').value) || 0;
+
+        if (!engName) {
+            alert('يرجى إدخال اسم المهندس.');
+            return;
+        }
+        if (currentItems.length === 0) {
+            alert('يرجى إضافة صنف واحد على الأقل للفاتورة.');
+            return;
+        }
+
+        const invoice = {
+            id: Date.now(),
+            engName,
+            siteLocation,
+            date,
+            items: [...currentItems],
+            total,
+            paid,
+            remaining: total - paid
+        };
+
+        invoices.push(invoice);
+        localStorage.setItem('bm_invoices', JSON.stringify(invoices));
+
+        // Reset Form
+        currentItems = [];
+        document.getElementById('engName').value = '';
+        document.getElementById('siteLocation').value = '';
+        renderCurrentItems();
+        updateEngineersDatalist();
+
+        alert('✅ تم حفظ الفاتورة وتسجيلها في التقفيل بنجاح!');
+    }
+
+    function updateEngineersDatalist() {
+        const list = document.getElementById('engineersList');
+        const uniqueNames = [...new Set(invoices.map(i => i.engName))];
+        list.innerHTML = uniqueNames.map(name => `<option value="${name}">`).join('');
+    }
+    updateEngineersDatalist();
+
+    // Daily Closing
+    function renderDailyClosing() {
+        const filterDate = document.getElementById('dailyFilterDate').value;
+        const dayInvoices = invoices.filter(inv => inv.date === filterDate);
+
+        let sales = 0, collected = 0, remaining = 0;
+        const tbody = document.getElementById('dailyInvoicesTable');
+        tbody.innerHTML = '';
+
+        dayInvoices.forEach(inv => {
+            sales += inv.total;
+            collected += inv.paid;
+            remaining += inv.remaining;
+
+            const itemsSummary = inv.items.map(i => `${i.qty} ${i.unit} ${i.name}`).join(' + ');
+            let statusBadge = `<span class="badge badge-paid">خالص</span>`;
+            if (inv.remaining > 0 && inv.paid > 0) statusBadge = `<span class="badge badge-partial">سداد جزئي</span>`;
+            if (inv.paid === 0 && inv.total > 0) statusBadge = `<span class="badge badge-unpaid">آجل بالكامل</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${inv.engName}</strong></td>
+                    <td>${inv.siteLocation || '-'}</td>
+                    <td style="font-size: 0.85rem;">${itemsSummary}</td>
+                    <td>${inv.total.toLocaleString()} ج.م</td>
+                    <td style="color: var(--success); font-weight:700;">${inv.paid.toLocaleString()} ج.م</td>
+                    <td style="color: var(--danger); font-weight:700;">${inv.remaining.toLocaleString()} ج.م</td>
+                    <td>${statusBadge}</td>
+                    <td class="no-print">
+                        <button class="btn btn-outline" style="padding:4px 8px; font-size:0.8rem;" onclick="copyWhatsApp(${inv.id})">📋 نسخ</button>
+                        <button class="btn btn-danger" onclick="deleteInvoice(${inv.id})">حذف</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('dayTotalSales').innerText = sales.toLocaleString() + ' ج.م';
+        document.getElementById('dayTotalCollected').innerText = collected.toLocaleString() + ' ج.م';
+        document.getElementById('dayTotalRemaining').innerText = remaining.toLocaleString() + ' ج.م';
+        document.getElementById('dayInvoicesCount').innerText = dayInvoices.length;
+    }
+
+    function deleteInvoice(id) {
+        if (!confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) return;
+        invoices = invoices.filter(i => i.id !== id);
+        localStorage.setItem('bm_invoices', JSON.stringify(invoices));
+        renderDailyClosing();
+        renderEngineersLedger();
+    }
+
+    function copyWhatsApp(id) {
+        const inv = invoices.find(i => i.id === id);
+        if (!inv) return;
+        let text = `*فاتورة مواد بناء - ${inv.date}*\n`;
+        text += `المهندس: ${inv.engName}\n`;
+        if (inv.siteLocation) text += `الموقع: ${inv.siteLocation}\n`;
+        text += `------------------\n`;
+        inv.items.forEach(item => {
+            text += `• ${item.name}: ${item.qty} ${item.unit} × ${item.price} = ${item.total} ج.م\n`;
+        });
+        text += `------------------\n`;
+        text += `الإجمالي: ${inv.total} ج.م\n`;
+        text += `المدفوع: ${inv.paid} ج.م\n`;
+        text += `المتبقي: ${inv.remaining} ج.م`;
+
+        navigator.clipboard.writeText(text);
+        alert('تم نسخ تفاصيل الفاتورة! يمكنك لصقها وإرسالها للمهندس على واتساب.');
+    }
+
+    // Weekly Closing (Thursday)
+    function renderWeeklyClosing() {
+        const start = document.getElementById('weekStart').value;
+        const end = document.getElementById('weekEnd').value;
+
+        const weekInvoices = invoices.filter(inv => inv.date >= start && inv.date <= end);
+
+        let sales = 0, collected = 0, remaining = 0;
+        const matMap = {};
+        const engMap = {};
+
+        weekInvoices.forEach(inv => {
+            sales += inv.total;
+            collected += inv.paid;
+            remaining += inv.remaining;
+
+            // Materials aggregation
+            inv.items.forEach(item => {
+                const key = `${item.name}|${item.unit}`;
+                if (!matMap[key]) matMap[key] = { name: item.name, unit: item.unit, qty: 0, total: 0 };
+                matMap[key].qty += item.qty;
+                matMap[key].total += item.total;
+            });
+
+            // Engineers aggregation
+            if (!engMap[inv.engName]) engMap[inv.engName] = { count: 0, total: 0, paid: 0, remaining: 0 };
+            engMap[inv.engName].count += 1;
+            engMap[inv.engName].total += inv.total;
+            engMap[inv.engName].paid += inv.paid;
+            engMap[inv.engName].remaining += inv.remaining;
+        });
+
+        document.getElementById('weekTotalSales').innerText = sales.toLocaleString() + ' ج.م';
+        document.getElementById('weekTotalCollected').innerText = collected.toLocaleString() + ' ج.م';
+        document.getElementById('weekTotalRemaining').innerText = remaining.toLocaleString() + ' ج.م';
+
+        // Render Materials Table
+        const matBody = document.getElementById('weeklyMaterialsSummary');
+        matBody.innerHTML = Object.values(matMap).map(m => `
+            <tr>
+                <td><strong>${m.name}</strong></td>
+                <td>${m.unit}</td>
+                <td>${m.qty.toLocaleString()}</td>
+                <td>${m.total.toLocaleString()} ج.م</td>
+            </tr>
+        `).join('') || '<tr><td colspan="4">لا توجد مبيعات في هذه الفترة</td></tr>';
+
+        // Render Engineers Table
+        const engBody = document.getElementById('weeklyEngineersSummary');
+        engBody.innerHTML = Object.entries(engMap).map(([name, data]) => `
+            <tr>
+                <td><strong>${name}</strong></td>
+                <td>${data.count}</td>
+                <td>${data.total.toLocaleString()} ج.م</td>
+                <td style="color: var(--success);">${data.paid.toLocaleString()} ج.م</td>
+                <td style="color: var(--danger); font-weight:700;">${data.remaining.toLocaleString()} ج.م</td>
+            </tr>
+        `).join('') || '<tr><td colspan="5">لا توجد تعاملات في هذه الفترة</td></tr>';
+
+        renderArchives();
+    }
+
+    function archiveWeeklyClosing() {
+        const start = document.getElementById('weekStart').value;
+        const end = document.getElementById('weekEnd').value;
+        const weekInvoices = invoices.filter(inv => inv.date >= start && inv.date <= end);
+
+        if (weekInvoices.length === 0) {
+            alert('لا توجد فواتير في هذه الفترة لاعتماد تقفيلها.');
+            return;
+        }
+
+        const sales = weekInvoices.reduce((s, i) => s + i.total, 0);
+        const collected = weekInvoices.reduce((s, i) => s + i.paid, 0);
+        const remaining = weekInvoices.reduce((s, i) => s + i.remaining, 0);
+
+        archives.unshift({
+            id: Date.now(),
+            closedAt: new Date().toLocaleDateString('ar-EG'),
+            period: `${start} إلى ${end}`,
+            sales,
+            collected,
+            remaining
+        });
+
+        localStorage.setItem('bm_archives', JSON.stringify(archives));
+        renderArchives();
+        alert('✅ تم اعتماد تقفيل الأسبوع وحفظه في الأرشيف المرجعي!');
+    }
+
+    function renderArchives() {
+        const tbody = document.getElementById('archivedClosingsTable');
+        tbody.innerHTML = archives.map(a => `
+            <tr>
+                <td>${a.closedAt}</td>
+                <td>${a.period}</td>
+                <td><strong>${a.sales.toLocaleString()} ج.م</strong></td>
+                <td style="color: var(--success);">${a.collected.toLocaleString()} ج.م</td>
+                <td style="color: var(--danger);">${a.remaining.toLocaleString()} ج.م</td>
+                <td><button class="btn btn-danger" onclick="deleteArchive(${a.id})">حذف</button></td>
+            </tr>
+        `).join('') || '<tr><td colspan="6">لا توجد تقفيلات مؤرشفة بعد</td></tr>';
+    }
+
+    function deleteArchive(id) {
+        if (!confirm('حذف هذا السجل من الأرشيف؟')) return;
+        archives = archives.filter(a => a.id !== id);
+        localStorage.setItem('bm_archives', JSON.stringify(archives));
+        renderArchives();
+    }
+
+    // Engineers Overall Ledger
+    function renderEngineersLedger() {
+        const engMap = {};
+        invoices.forEach(inv => {
+            if (!engMap[inv.engName]) engMap[inv.engName] = { count: 0, total: 0, paid: 0, remaining: 0 };
+            engMap[inv.engName].count += 1;
+            engMap[inv.engName].total += inv.total;
+            engMap[inv.engName].paid += inv.paid;
+            engMap[inv.engName].remaining += inv.remaining;
+        });
+
+        const tbody = document.getElementById('allEngineersTable');
+        tbody.innerHTML = Object.entries(engMap).map(([name, data]) => `
+            <tr>
+                <td><strong>${name}</strong></td>
+                <td>${data.count}</td>
+                <td>${data.total.toLocaleString()} ج.م</td>
+                <td style="color: var(--success);">${data.paid.toLocaleString()} ج.م</td>
+                <td style="color: var(--danger); font-weight:800;">${data.remaining.toLocaleString()} ج.م</td>
+                <td>
+                    ${data.remaining > 0 ? `<button class="btn btn-success" style="padding:5px 10px; font-size:0.8rem;" onclick="payEngineerDebt('${name}')">تحصيل دفعة</button>` : '✅ خالص'}
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="6">لا يوجد مهندسون مسجلون بعد</td></tr>';
+    }
+
+    function payEngineerDebt(engName) {
+        const amount = parseFloat(prompt(`أدخل المبلغ المحصل من المهندس (${engName}):`));
+        if (isNaN(amount) || amount <= 0) return;
+
+        let leftToDistribute = amount;
+        // Distribute payment across oldest unpaid invoices
+        invoices.forEach(inv => {
+            if (inv.engName === engName && inv.remaining > 0 && leftToDistribute > 0) {
+                const payNow = Math.min(inv.remaining, leftToDistribute);
+                inv.paid += payNow;
+                inv.remaining -= payNow;
+                leftToDistribute -= payNow;
+            }
+        });
+
+        // If extra money paid beyond old debts, record as a standalone payment entry today
+        if (leftToDistribute > 0) {
+            invoices.push({
+                id: Date.now(),
+                engName,
+                siteLocation: 'دفعة تحت الحساب',
+                date: todayStr,
+                items: [{ name: 'دفعة سداد نقدي', unit: 'دفعة', qty: 1, price: 0, total: 0 }],
+                total: 0,
+                paid: leftToDistribute,
+                remaining: -leftToDistribute
+            });
+        }
+
+        localStorage.setItem('bm_invoices', JSON.stringify(invoices));
+        renderEngineersLedger();
+        alert(`✅ تم تسجيل تحصيل ${amount} ج.م من حساب م/ ${engName}`);
+    }
+
+    // Backup & CSV Export
+    function downloadBackup() {
+        const data = { invoices, archives };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `تقفيل_مواد_البناء_${todayStr}.json`;
+        a.click();
+    }
+
+    function restoreBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.invoices) {
+                    invoices = data.invoices;
+                    archives = data.archives || [];
+                    localStorage.setItem('bm_invoices', JSON.stringify(invoices));
+                    localStorage.setItem('bm_archives', JSON.stringify(archives));
+                    updateEngineersDatalist();
+                    alert('✅ تم استعادة البيانات بنجاح!');
+                }
+            } catch (err) {
+                alert('ملف النسخة الاحتياطية غير صالح.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function exportToCSV() {
+        let csv = '\uFEFFالتاريخ,اسم المهندس,الموقع,الأصناف,الإجمالي,المحصل,المتبقي\n';
+        invoices.forEach(inv => {
+            const itemsStr = inv.items.map(i => `${i.qty} ${i.unit} ${i.name}`).join(' | ');
+            csv += `${inv.date},"${inv.engName}","${inv.siteLocation || ''}","${itemsStr}",${inv.total},${inv.paid},${inv.remaining}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `مبيعات_مواد_البناء_${todayStr}.csv`;
+        a.click();
+    }
+</script>
+
+</body>
+</html>
